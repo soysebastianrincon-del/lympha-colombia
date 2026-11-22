@@ -380,7 +380,7 @@ page "tratamientos/", title: "Tratamientos para lipedema, linfedema y rehabilita
   #{phead(c, crumbs: [["Inicio", ""], ["Tratamientos", nil]], h1: %(Tratamiento integral de <em class="s">enfermedades linfáticas</em>), lead: "Todo empieza con una valoración especializada. A partir de ahí, combinamos las herramientas que tu caso necesita.", img: "assets/img/fisioterapeuta-consultorio.jpg")}
   <section class="sec">
     <div class="wrap split">
-      <div class="split__media rv"><img src="assets/img/especialista-lympha.jpg" alt="Especialista en linfedema y lipedema de Lympha" loading="lazy" style="object-position:50% 18%"></div>
+      <div class="split__media rv"><img src="#{rel(c)}assets/img/especialista-lympha.jpg" alt="Especialista en linfedema y lipedema de Lympha" loading="lazy" style="object-position:50% 18%"></div>
       <div class="rv">
         <h2>Consulta con especialista en <em class="s">linfedema y lipedema</em></h2>
         <p class="lead">Valoración especializada enfocada en diagnosticar y tratar de manera adecuada el lipedema y el linfedema.</p>

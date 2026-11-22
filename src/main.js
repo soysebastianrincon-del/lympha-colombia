@@ -30,3 +30,13 @@
     else if (a.href.indexOf('tel:') === 0) gtag('event', 'click_phone');
   });
 })();
+
+// Menú fijo: sombra y fondo al desplazar
+(function () {
+  var nav = document.querySelector('.nav');
+  if (!nav) return;
+  var on = false;
+  function check() { var s = window.scrollY > 24; if (s !== on) { on = s; nav.classList.toggle('is-scrolled', s); } }
+  window.addEventListener('scroll', check, { passive: true });
+  check();
+})();
