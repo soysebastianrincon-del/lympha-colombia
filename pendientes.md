@@ -1,0 +1,33 @@
+# Pendientes — Lympha
+
+Estado al 2026-11-22. Lista viva: anotar aquí cada cambio que pida el cliente (qué, estado, fecha).
+
+## Datos que debe confirmar el cliente
+- [ ] **Nombres y credenciales** del equipo (en Nosotros aparecen como "PENDIENTE: nombre"). En las batas se lee parcialmente "Dr. Gonzalo …" (cirugía plástica / microcirugía reconstructiva, Chang Gung) y "Dr. Cami… Sepúlve…". No publicar nada de esto sin confirmación.
+- [ ] **Horario de atención** (Contacto muestra "PENDIENTE: confirmar horario").
+- [ ] **Dominio**: la bio usa lymphacolombia.net (Wix, hoy no carga) y los posts dicen "lymphacolumbia.net" (con u). Confirmar cuál es el real y quién lo administra. El sitio usa `BASE = https://lymphacolombia.net` en build.rb para canonical, sitemap y Open Graph.
+- [ ] **WhatsApp**: los botones usan wa.me/573242334464 con mensaje prellenado (número de los posts). La bio usa wa.me/message/3MWS4RPJAVJFC1. Confirmar que 324 233 4464 es la línea de citas.
+- [ ] **Autorización de pacientes** para las fotos de antes/después publicadas en la web (la nota de la página dice "publicadas con su autorización"; confirmar que es cierto para cada foto).
+- [ ] **Validación médica de los textos**: las descripciones de lipedema, linfedema, terapia descongestiva, drenaje, cirugía y fisioterapia oncológica se redactaron a partir de sus posts. El equipo médico debe revisarlas antes de publicar en el dominio final.
+- [ ] **Proceso en 4 pasos** (Valoración → Plan integral → Tratamiento → Seguimiento): redactado como proceso general, confirmar que así trabajan.
+- [ ] Cifras: "hasta el 11 % de las mujeres" y "8 de mayo, reconocimiento por la OMS" vienen de sus posts; confirmar fuente.
+
+## Fotos
+- [ ] Sesión de fotos en el consultorio: no hay foto real de un drenaje o de una terapia en curso, ni del consultorio vacío. Hoy se usan fotos del equipo y retratos recortados de posts.
+- [ ] Retratos del especialista y de rehabilitación oncológica salen de historias de Instagram (recortados, resolución media). Pedir originales.
+- [ ] Logo vectorial: existe "EDITABLE LYMPHA JUNIO.ai" en Drive (338 MB). Se usan PNG recortados.
+
+## No usar
+- Post del incidente "con Yulitza" / "Ninguna cirugía debería poner en riesgo tu vida…".
+- Fotos con cara completa del paciente (cuello de perfil, playa/espejo) sin consentimiento escrito; foto post-mastectomía.
+- Imágenes del evento Novo Nordisk / Wegovy.
+
+## Técnico
+- [ ] Conectar dominio definitivo a GitHub Pages cuando el cliente apruebe (DNS: 4 registros A a 185.199.108-111.153 y CNAME www → usuario.github.io).
+- [ ] Google Analytics / Search Console: no incluidos (el script ya registra `click_whatsapp`, `generate_lead` y `click_phone` si se agrega gtag).
+- [ ] Testimonios en video (Testimonio_Valeria.mp4 y otros) existen en Drive; hoy la web enlaza al Instagram. Se pueden incrustar si el cliente quiere.
+
+## Cambios pedidos por el cliente
+| Fecha | Pedido | Estado |
+|---|---|---|
+| | | |
