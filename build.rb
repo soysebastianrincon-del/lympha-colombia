@@ -6,7 +6,7 @@ require "json"
 
 ROOT = __dir__
 OUT  = File.join(ROOT, "sitio")
-BASE = "https://lymphacolombia.net"          # dominio definitivo (PENDIENTE confirmar)
+BASE = "https://lymphacolombia.com"          # dominio definitivo (comprado en mi.com.co)
 TEL_DISPLAY = "324 233 4464"
 TEL  = "+573242334464"
 WA_NUM = "573242334464"
