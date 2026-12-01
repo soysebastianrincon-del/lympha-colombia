@@ -5,7 +5,7 @@ Estado al 2026-11-22. Lista viva: anotar aquí cada cambio que pida el cliente (
 ## Datos que debe confirmar el cliente
 - [ ] **Nombres y credenciales** del equipo (en Nosotros aparecen como "PENDIENTE: nombre"). En las batas se lee parcialmente "Dr. Gonzalo …" (cirugía plástica / microcirugía reconstructiva, Chang Gung) y "Dr. Cami… Sepúlve…". No publicar nada de esto sin confirmación.
 - [ ] **Horario de atención** (Contacto muestra "PENDIENTE: confirmar horario").
-- [ ] **Dominio**: la bio usa lymphacolombia.net (Wix, hoy no carga) y los posts dicen "lymphacolumbia.net" (con u). Confirmar cuál es el real y quién lo administra. El sitio usa `BASE = https://lymphacolombia.net` en build.rb para canonical, sitemap y Open Graph.
+- [x] **Dominio**: definitivo lymphacolombia.com (comprado en mi.com.co, 2026-12-01). Antes: la bio usa lymphacolombia.net (Wix, hoy no carga) y los posts dicen "lymphacolumbia.net" (con u). Confirmar cuál es el real y quién lo administra. El sitio usa `BASE = https://lymphacolombia.net` en build.rb para canonical, sitemap y Open Graph.
 - [ ] **WhatsApp**: los botones usan wa.me/573242334464 con mensaje prellenado (número de los posts). La bio usa wa.me/message/3MWS4RPJAVJFC1. Confirmar que 324 233 4464 es la línea de citas.
 - [ ] **Autorización de pacientes** para las fotos de antes/después publicadas en la web (la nota de la página dice "publicadas con su autorización"; confirmar que es cierto para cada foto).
 - [ ] **Validación médica de los textos**: las descripciones de lipedema, linfedema, terapia descongestiva, drenaje, cirugía y fisioterapia oncológica se redactaron a partir de sus posts. El equipo médico debe revisarlas antes de publicar en el dominio final.
@@ -23,7 +23,7 @@ Estado al 2026-11-22. Lista viva: anotar aquí cada cambio que pida el cliente (
 - Imágenes del evento Novo Nordisk / Wegovy.
 
 ## Técnico
-- [ ] Conectar dominio definitivo a GitHub Pages cuando el cliente apruebe (DNS: 4 registros A a 185.199.108-111.153 y CNAME www → usuario.github.io).
+- [ ] Conectar dominio definitivo a GitHub Pages cuando el cliente apruebe (DNS: 4 registros A a 185.199.108-111.153 y CNAME www → soysebastianrincon-del.github.io).
 - [ ] Google Analytics / Search Console: no incluidos (el script ya registra `click_whatsapp`, `generate_lead` y `click_phone` si se agrega gtag).
 - [ ] Testimonios en video (Testimonio_Valeria.mp4 y otros) existen en Drive; hoy la web enlaza al Instagram. Se pueden incrustar si el cliente quiere.
 
@@ -33,4 +33,4 @@ Estado al 2026-11-22. Lista viva: anotar aquí cada cambio que pida el cliente (
 | 2026-11-30 | Foto linfedema de brazo: que se vea completo el brazo derecho de la paciente | Hecho 2026-12-01 (resultados se muestran sin recorte) |
 | 2026-12-01 | SEO: robots, canonical, Open Graph/Twitter, schema MedicalClinic + migas + FAQ, sitemap con fecha, alt de imágenes | Hecho |
 | 2026-12-01 | Optimización: fotos −38 % de peso, logos redimensionados | Hecho |
-| 2026-12-01 | Conectar dominio comprado en mi.com.co | Pendiente nombre exacto del dominio |
+| 2026-12-01 | Conectar dominio lymphacolombia.com (comprado en mi.com.co) | Web lista con el dominio; falta DNS en mi.com.co y Custom domain en GitHub |
