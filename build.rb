@@ -13,6 +13,7 @@ WA_NUM = "573242334464"
 ADDRESS = "Av. Calle 127 # 20-16, Consultorio 210"
 CITY = "Bogotá, Colombia"
 IG = "https://www.instagram.com/lympha.colombia/"
+HORARIO = "Lunes a viernes, 8:00 a. m. a 5:00 p. m."
 MAPS = "https://www.google.com/maps/search/?api=1&query=" + "Av. Calle 127 # 20-16 Consultorio 210 Bogotá".gsub(" ", "+").gsub("#", "%23")
 
 def wa(msg = "Hola Lympha, quiero agendar una valoración.")
@@ -152,6 +153,7 @@ def footer(cur)
         <div><h4>Visítanos</h4><ul>
           <li><a href="#{MAPS}" target="_blank" rel="noopener">#{ADDRESS}<br>#{CITY}</a></li>
           <li><a href="tel:#{TEL}">#{TEL_DISPLAY}</a></li>
+          <li>#{HORARIO}</li>
           <li><a href="#{wa}" target="_blank" rel="noopener">Escríbenos por WhatsApp</a></li>
         </ul></div>
       </div>
@@ -323,6 +325,7 @@ SCHEMA_ORG = {
   "hasMap" => MAPS, "areaServed" => { "@type" => "City", "name" => "Bogotá" },
   "medicalSpecialty" => ["Physiotherapy", "PlasticSurgery", "Oncologic"],
   "availableService" => ["Valoración especializada en lipedema y linfedema", "Terapia descongestiva compleja", "Tratamiento conservador del lipedema", "Cirugía de lipedema", "Drenaje linfático manual", "Fisioterapia oncológica"].map { |n| { "@type" => "MedicalTherapy", "name" => n } },
+  "openingHoursSpecification" => [{ "@type" => "OpeningHoursSpecification", "dayOfWeek" => %w[Monday Tuesday Wednesday Thursday Friday], "opens" => "08:00", "closes" => "17:00" }],
   "contactPoint" => { "@type" => "ContactPoint", "telephone" => TEL, "contactType" => "Citas", "availableLanguage" => "es" },
   "sameAs" => [IG],
 }
@@ -918,7 +921,7 @@ page "contacto/", title: "Contacto y citas · Lympha Bogotá · Calle 127",
         <dl class="dl" style="margin-top:40px">
           <div><dt>WhatsApp y teléfono</dt><dd><a href="tel:#{TEL}">#{TEL_DISPLAY}</a></dd></div>
           <div><dt>Dirección</dt><dd><a href="#{MAPS}" target="_blank" rel="noopener">#{ADDRESS}<br>#{CITY}</a></dd></div>
-          <div><dt>Horario</dt><dd><span class="pend">PENDIENTE: confirmar horario</span></dd></div>
+          <div><dt>Horario</dt><dd>#{HORARIO}</dd></div>
           <div><dt>Instagram</dt><dd><a href="#{IG}" target="_blank" rel="noopener">@lympha.colombia</a></dd></div>
         </dl>
       </div>

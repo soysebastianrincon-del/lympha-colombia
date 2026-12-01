@@ -4,7 +4,7 @@ Estado al 2026-11-22. Lista viva: anotar aquí cada cambio que pida el cliente (
 
 ## Datos que debe confirmar el cliente
 - [ ] **Nombres y credenciales** del equipo (en Nosotros aparecen como "PENDIENTE: nombre"). En las batas se lee parcialmente "Dr. Gonzalo …" (cirugía plástica / microcirugía reconstructiva, Chang Gung) y "Dr. Cami… Sepúlve…". No publicar nada de esto sin confirmación.
-- [ ] **Horario de atención** (Contacto muestra "PENDIENTE: confirmar horario").
+- [x] **Horario de atención**: lunes a viernes de 8 a. m. a 5 p. m. (confirmado 2026-12-01).
 - [x] **Dominio**: definitivo lymphacolombia.com (comprado en mi.com.co, 2026-12-01). Antes: la bio usa lymphacolombia.net (Wix, hoy no carga) y los posts dicen "lymphacolumbia.net" (con u). Confirmar cuál es el real y quién lo administra. El sitio usa `BASE = https://lymphacolombia.net` en build.rb para canonical, sitemap y Open Graph.
 - [ ] **WhatsApp**: los botones usan wa.me/573242334464 con mensaje prellenado (número de los posts). La bio usa wa.me/message/3MWS4RPJAVJFC1. Confirmar que 324 233 4464 es la línea de citas.
 - [ ] **Autorización de pacientes** para las fotos de antes/después publicadas en la web (la nota de la página dice "publicadas con su autorización"; confirmar que es cierto para cada foto).
