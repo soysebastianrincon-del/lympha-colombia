@@ -30,4 +30,7 @@ Estado al 2026-11-22. Lista viva: anotar aquí cada cambio que pida el cliente (
 ## Cambios pedidos por el cliente
 | Fecha | Pedido | Estado |
 |---|---|---|
-| | | |
+| 2026-11-30 | Foto linfedema de brazo: que se vea completo el brazo derecho de la paciente | Hecho 2026-12-01 (resultados se muestran sin recorte) |
+| 2026-12-01 | SEO: robots, canonical, Open Graph/Twitter, schema MedicalClinic + migas + FAQ, sitemap con fecha, alt de imágenes | Hecho |
+| 2026-12-01 | Optimización: fotos −38 % de peso, logos redimensionados | Hecho |
+| 2026-12-01 | Conectar dominio comprado en mi.com.co | Pendiente nombre exacto del dominio |

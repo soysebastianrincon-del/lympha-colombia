@@ -2,6 +2,7 @@
 # Generador del sitio de Lympha. Uso:  ruby build.rb   → crea la carpeta sitio/
 # Editar textos aquí; no editar el HTML de sitio/ a mano.
 require "fileutils"
+require "json"
 
 ROOT = __dir__
 OUT  = File.join(ROOT, "sitio")
@@ -57,9 +58,30 @@ TRAT = [
 ]
 
 $pages = []
-def page(path, title:, desc:, body:, img: "assets/img/especialista-lympha.jpg", schema: nil)
-  $pages << { path: path, title: title, desc: desc, body: body, img: img, schema: schema }
+def page(path, title:, desc:, body:, img: "assets/img/especialista-lympha.jpg", schema: nil, faq: nil)
+  $pages << { path: path, title: title, desc: desc, body: body, img: img, schema: schema, faq: faq }
 end
+
+# ---------- SEO: datos estructurados ----------
+def strip_tags(h) = h.gsub(/<[^>]+>/, "").gsub("&nbsp;", " ").strip
+CRUMB_NAMES = { "tratamientos" => "Tratamientos", "resultados" => "Resultados", "nosotros" => "Nosotros", "contacto" => "Contacto" }
+def crumb_name(slug)
+  CRUMB_NAMES[slug] || TRAT.find { |t| t[:slug] == slug }&.dig(:name) ||
+    TRAT.flat_map { |t| t[:subs] }.find { |s, _| s == slug }&.last || slug
+end
+def breadcrumb_schema(path)
+  segs = path.split("/").reject(&:empty?)
+  items = [{ "@type" => "ListItem", "position" => 1, "name" => "Inicio", "item" => "#{BASE}/" }]
+  segs.each_with_index do |sg, i|
+    items << { "@type" => "ListItem", "position" => i + 2, "name" => crumb_name(sg), "item" => "#{BASE}/#{segs[0..i].join("/")}/" }
+  end
+  { "@context" => "https://schema.org", "@type" => "BreadcrumbList", "itemListElement" => items }
+end
+def faq_schema(items)
+  { "@context" => "https://schema.org", "@type" => "FAQPage",
+    "mainEntity" => items.map { |q, a| { "@type" => "Question", "name" => q, "acceptedAnswer" => { "@type" => "Answer", "text" => strip_tags(a) } } } }
+end
+def ld(obj) = %(<script type="application/ld+json">#{JSON.generate(obj).gsub("</", "<\\/")}</script>)
 
 # prefijo relativo según profundidad
 def rel(path)
@@ -80,8 +102,8 @@ def nav(cur)
     <div class="wrap">
       <nav class="nav__bar" aria-label="Principal">
         <a class="brand" href="#{u(cur, "")}" aria-label="Lympha, inicio">
-          <img class="sym" src="#{rel(cur)}assets/brand/simbolo.png" alt="" width="600" height="543">
-          <img class="word" src="#{rel(cur)}assets/brand/wordmark.png" alt="Lympha" width="700" height="200">
+          <img class="sym" src="#{rel(cur)}assets/brand/simbolo.png" alt="" width="420" height="380">
+          <img class="word" src="#{rel(cur)}assets/brand/wordmark.png" alt="Lympha" width="400" height="114">
         </a>
         <ul class="nav__links">
           <li>#{a.("", "Inicio")}</li>
@@ -114,7 +136,7 @@ def footer(cur)
     <div class="wrap">
       <div class="foot__grid">
         <div class="foot__brand">
-          <img src="#{rel(cur)}assets/brand/logo.png" alt="Lympha" width="600" height="571" loading="lazy">
+          <img src="#{rel(cur)}assets/brand/logo.png" alt="Lympha" width="300" height="286" loading="lazy">
           <p>Centro especializado en lipedema y linfedema. Tratamiento integral de enfermedades linfáticas y rehabilitación oncológica en Bogotá.</p>
         </div>
         <div><h4>Tratamientos</h4><ul>
@@ -147,7 +169,7 @@ def cta(cur, title = %(No tienes que <em class="s">vivirlo sola.</em>), text = "
   <<~HTML
   <section class="cta" aria-labelledby="cta-t">
     <div class="cta__frame">
-      <img class="sym" src="#{rel(cur)}assets/brand/simbolo.png" alt="" width="600" height="543" loading="lazy">
+      <img class="sym" src="#{rel(cur)}assets/brand/simbolo.png" alt="" width="420" height="380" loading="lazy">
       <div class="wrap rv">
         <h2 id="cta-t">#{title}</h2>
         <p>#{text}</p>
@@ -182,14 +204,20 @@ end
 def result(cur, file, alt, cap, sub, tags = false)
   t = tags ? %(<span class="ba__tag l">Antes</span><span class="ba__tag r">Después</span>) : ""
   w, h = img_size("assets/img/#{file}")
-  %(<figure class="ba rv"><div class="ba__stage" style="--ar:1/1"><img src="#{rel(cur)}assets/img/#{file}" alt="#{alt}" loading="lazy" width="#{w}" height="#{h}" style="object-position:50% 0">#{t}</div><figcaption>#{cap}<span>#{sub}</span></figcaption></figure>)
+  # Proporción real de cada foto: así nunca se recorta ningún lado (ej. el brazo derecho en linfedema de brazo)
+  %(<figure class="ba ba--res rv"><div class="ba__stage" style="--ar:1/1;--real:#{w}/#{h}"><img src="#{rel(cur)}assets/img/#{file}" alt="#{alt}" loading="lazy" decoding="async" width="#{w}" height="#{h}">#{t}</div><figcaption>#{cap}<span>#{sub}</span></figcaption></figure>)
 end
 
 $sizes = {}
 def img_size(path)
   $sizes[path] ||= begin
-    out = `sips -g pixelWidth -g pixelHeight "#{File.join(ROOT, path)}"`
-    [out[/pixelWidth: (\d+)/, 1].to_i, out[/pixelHeight: (\d+)/, 1].to_i]
+    f = File.join(ROOT, path)
+    if system("which sips > /dev/null 2>&1")
+      out = `sips -g pixelWidth -g pixelHeight "#{f}"`
+      [out[/pixelWidth: (\d+)/, 1].to_i, out[/pixelHeight: (\d+)/, 1].to_i]
+    else
+      `python3 -c "from PIL import Image;print(*Image.open('#{f}').size)"`.split.map(&:to_i)
+    end
   end
 end
 
@@ -209,6 +237,12 @@ NOTE = "Fotografías de pacientes reales de Lympha, publicadas con su autorizaci
 def layout(p)
   cur = p[:path]
   canon = BASE + "/" + cur
+  noindex = cur.end_with?(".html")
+  faq_items = cur == "" ? FAQ_HOME : p[:faq]
+  schemas = []
+  schemas << p[:schema] if p[:schema]
+  schemas << breadcrumb_schema(cur) unless cur == "" || noindex
+  schemas << faq_schema(faq_items) if faq_items
   <<~HTML
   <!doctype html>
   <html lang="es-CO" class="no-js">
@@ -217,7 +251,10 @@ def layout(p)
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>#{p[:title]}</title>
   <meta name="description" content="#{p[:desc]}">
-  <link rel="canonical" href="#{canon}">
+  <meta name="robots" content="#{noindex ? "noindex, follow" : "index, follow, max-image-preview:large"}">
+  #{noindex ? "" : %(<link rel="canonical" href="#{canon}">)}
+  <meta name="geo.region" content="CO-DC">
+  <meta name="geo.placename" content="Bogotá">
   <meta name="theme-color" content="#1B3349">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_CO">
@@ -226,15 +263,21 @@ def layout(p)
   <meta property="og:description" content="#{p[:desc]}">
   <meta property="og:url" content="#{canon}">
   <meta property="og:image" content="#{BASE}/assets/img/og-lympha.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Lympha, centro especializado en lipedema y linfedema en Bogotá">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" type="image/png" href="#{rel(cur)}assets/brand/favicon.png">
+  <meta name="twitter:title" content="#{p[:title]}">
+  <meta name="twitter:description" content="#{p[:desc]}">
+  <meta name="twitter:image" content="#{BASE}/assets/img/og-lympha.jpg">
+  <link rel="icon" type="image/png" sizes="192x173" href="#{rel(cur)}assets/brand/favicon.png">
   <link rel="apple-touch-icon" href="#{rel(cur)}assets/brand/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="#{rel(cur)}assets/css/styles.css">
   <script>document.documentElement.classList.replace('no-js','js')</script>
-  #{p[:schema] ? %(<script type="application/ld+json">#{p[:schema]}</script>) : ""}
+  #{schemas.map { |o| ld(o) }.join("\n")}
   </head>
   <body>
   <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -249,9 +292,20 @@ def layout(p)
   HTML
 end
 
-SCHEMA_ORG = <<~JSON.gsub(/\s+/, " ")
-{"@context":"https://schema.org","@type":"MedicalClinic","name":"Lympha","description":"Centro especializado en lipedema y linfedema. Tratamiento integral de enfermedades linfáticas y rehabilitación oncológica.","url":"#{BASE}/","telephone":"#{TEL}","image":"#{BASE}/assets/img/equipo-lympha.jpg","logo":"#{BASE}/assets/brand/logo.png","address":{"@type":"PostalAddress","streetAddress":"#{ADDRESS}","addressLocality":"Bogotá","addressCountry":"CO"},"medicalSpecialty":["PhysicalTherapy","Oncologic","PlasticSurgery"],"sameAs":["#{IG}"]}
-JSON
+SCHEMA_ORG = {
+  "@context" => "https://schema.org", "@type" => "MedicalClinic", "@id" => "#{BASE}/#clinica",
+  "name" => "Lympha", "alternateName" => "Lympha Colombia",
+  "description" => "Centro especializado en lipedema y linfedema en Bogotá. Tratamiento integral de enfermedades linfáticas y rehabilitación oncológica.",
+  "url" => "#{BASE}/", "telephone" => TEL,
+  "image" => ["#{BASE}/assets/img/equipo-lympha.jpg", "#{BASE}/assets/img/og-lympha.jpg"],
+  "logo" => "#{BASE}/assets/brand/logo.png",
+  "address" => { "@type" => "PostalAddress", "streetAddress" => ADDRESS, "addressLocality" => "Bogotá", "addressRegion" => "Bogotá D.C.", "addressCountry" => "CO" },
+  "hasMap" => MAPS, "areaServed" => { "@type" => "City", "name" => "Bogotá" },
+  "medicalSpecialty" => ["Physiotherapy", "PlasticSurgery", "Oncologic"],
+  "availableService" => ["Valoración especializada en lipedema y linfedema", "Terapia descongestiva compleja", "Tratamiento conservador del lipedema", "Cirugía de lipedema", "Drenaje linfático manual", "Fisioterapia oncológica"].map { |n| { "@type" => "MedicalTherapy", "name" => n } },
+  "contactPoint" => { "@type" => "ContactPoint", "telephone" => TEL, "contactType" => "Citas", "availableLanguage" => "es" },
+  "sameAs" => [IG],
+}
 
 # =====================================================================
 # INICIO
@@ -263,7 +317,7 @@ page "", title: "Lympha · Centro especializado en lipedema y linfedema en Bogot
   <section class="hero">
     <div class="hero__frame">
       <img class="bg" src="assets/img/equipo-lympha.jpg" alt="Equipo de Lympha en la recepción del centro, en Bogotá" fetchpriority="high" width="960" height="1280">
-      <img class="hero__sym" src="assets/brand/simbolo.png" alt="" width="600" height="543">
+      <img class="hero__sym" src="assets/brand/simbolo.png" alt="" width="420" height="380">
       <div class="hero__inner">
         <div>
           <h1>Lipedema y linfedema, tratados <em class="s">de forma integral</em></h1>
@@ -608,7 +662,7 @@ SERV.each do |(cat, slug), d|
   t = TRAT.find { |x| x[:slug] == cat }
   name = t[:subs].find { |s, _| s == slug }[1]
   path = "tratamientos/#{cat}/#{slug}/"
-  page path, title: d[:title], desc: d[:desc], img: d[:img], body: ->(c) { <<~HTML }
+  page path, title: d[:title], desc: d[:desc], img: d[:img], faq: d[:faq], body: ->(c) { <<~HTML }
     #{phead(c, crumbs: [["Inicio", ""], ["Tratamientos", "tratamientos/"], [t[:name], "tratamientos/#{cat}/"], [name, nil]], h1: d[:h1], lead: d[:lead], img: (d[:img] =~ /resultado/ ? nil : d[:img]))}
     <section class="sec">
       <div class="wrap layout-aside">
@@ -618,7 +672,7 @@ SERV.each do |(cat, slug), d|
           #{faq(d[:faq])}
         </article>
         <aside class="aside">
-          <div class="aside__img"><img src="#{rel(c)}#{d[:img]}" alt="" loading="lazy"></div>
+          <div class="aside__img"><img src="#{rel(c)}#{d[:img]}" alt="#{name} en Lympha, Bogotá" loading="lazy" decoding="async"></div>
           <div class="aside__box"><h3>Agenda tu valoración</h3><p>Escríbenos por WhatsApp y te contamos disponibilidad.</p>#{btn_wa("Escribir por WhatsApp", "Hola Lympha, quiero información sobre #{name.downcase}.")}</div>
           <div class="aside__box"><h3>#{t[:name]}</h3><ul class="aside__list">#{t[:subs].map { |s, n| s == slug ? %(<li><a href="./" aria-current="page">#{n}</a></li>) : %(<li><a href="../#{s}/">#{n} #{icon(:arrow)}</a></li>) }.join}<li><a href="../">Sobre el #{t[:name].downcase} #{icon(:arrow)}</a></li></ul></div>
         </aside>
@@ -748,8 +802,13 @@ $pages.each do |p|
   File.write(file, html)
 end
 
-urls = $pages.reject { |p| p[:path].end_with?(".html") }.map { |p| "<url><loc>#{BASE}/#{p[:path]}</loc></url>" }.join("\n")
+today = Time.now.strftime("%Y-%m-%d")
+urls = $pages.reject { |p| p[:path].end_with?(".html") }.map { |p|
+  pr = p[:path] == "" ? "1.0" : (p[:path].count("/") == 1 ? "0.8" : "0.7")
+  "<url><loc>#{BASE}/#{p[:path]}</loc><lastmod>#{today}</lastmod><priority>#{pr}</priority></url>" }.join("\n")
 File.write(File.join(OUT, "sitemap.xml"), %(<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n#{urls}\n</urlset>\n))
 File.write(File.join(OUT, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: #{BASE}/sitemap.xml\n")
 File.write(File.join(OUT, ".nojekyll"), "")
+host = BASE.sub(%r{https?://}, "")
+File.write(File.join(OUT, "CNAME"), host + "\n") unless host.include?("github.io")
 puts "Listo: #{$pages.size} páginas en sitio/"
