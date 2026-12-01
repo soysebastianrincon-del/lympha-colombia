@@ -229,9 +229,29 @@ RESULTS = [
   ["resultado-linfedema-hombre.jpg", "Paciente hombre con linfedema en una pierna, antes y después", "Linfedema en hombres", "Antes y después del tratamiento", true],
   ["resultado-drenaje-oncologico-cuello.jpg", "Cuello y mandíbula antes y después del drenaje linfático, tras cirugía y radioterapia", "Rehabilitación oncológica", "Drenaje tras cirugía y radioterapia por cáncer de lengua"],
   ["resultado-lipedema-lateral.jpg", "Piernas de una paciente con lipedema antes y después de la cirugía, vista lateral", "Lipedema", "Antes y después de cirugía · vista lateral"],
+  ["resultado-lipedema-lateral-2.jpg", "Pierna de una paciente con lipedema antes y después de la cirugía, vista lateral derecha", "Lipedema", "Antes y después de cirugía · vista lateral derecha"],
   ["resultado-linfedema-severo-posterior.jpg", "Piernas con linfedema severo antes y después, vista posterior", "Linfedema de miembros inferiores", "Antes y después · vista posterior", true],
   ["resultado-linfedema-piernas.jpg", "Piernas con linfedema vistas desde atrás, antes y después del tratamiento", "Linfedema de miembros inferiores", "Antes y después del tratamiento"],
 ]
+# Bloque de resultados para las páginas de tratamientos (archivos de RESULTS)
+def results_section(cur, files, title, sub, cls = "sec--mist")
+  rows = files.map { |f| RESULTS.find { |r| r[0] == f } }.compact
+  return "" if rows.empty?
+  grid = rows.size == 2 || rows.size == 4 ? "ba-grid ba-grid--2" : "ba-grid"
+  <<~HTML
+  <section class="sec #{cls}" aria-labelledby="res-t">
+    <div class="wrap">
+      <div class="shead rv"><h2 id="res-t">#{title}</h2><p>#{sub} <a class="link-arrow" href="#{u(cur, "resultados/")}">Ver todos los resultados #{icon(:arrow)}</a></p></div>
+      <div class="#{grid}">#{rows.map { |r| result(cur, *r) }.join}</div>
+      <p class="note">#{NOTE}</p>
+    </div>
+  </section>
+  HTML
+end
+LIPE_RES = %w[resultado-lipedema-frontal.jpg resultado-lipedema-lateral.jpg resultado-lipedema-lateral-2.jpg]
+LINF_RES = %w[resultado-linfedema-brazo.jpg resultado-linfedema-severo-frontal.jpg resultado-linfedema-pierna-izquierda.jpg resultado-linfedema-hombre.jpg resultado-linfedema-severo-posterior.jpg resultado-linfedema-piernas.jpg]
+ONCO_RES = %w[resultado-drenaje-oncologico-cuello.jpg resultado-linfedema-brazo.jpg]
+
 NOTE = "Fotografías de pacientes reales de Lympha, publicadas con su autorización. Los resultados varían según cada persona, el estadio de la enfermedad y la adherencia al tratamiento."
 
 def layout(p)
@@ -484,9 +504,26 @@ CAT = {
     P
     checks: ["Dolor o sensibilidad al tacto en piernas o brazos", "Sensación de pesadez que empeora durante el día", "Moretones que aparecen con facilidad", "Volumen desproporcionado entre la parte superior e inferior del cuerpo", "La grasa no disminuye con dieta ni ejercicio", "Los pies y las manos se mantienen sin cambios"],
     outro: <<~P,
+      <h2>Estadios del lipedema</h2>
+      <p>Conocer el estadio ayuda a definir el tratamiento. De forma general se describen tres:</p>
+      <ul>
+        <li><strong>Estadio 1:</strong> la piel se ve lisa, pero al tacto se sienten pequeños nódulos de grasa. Ya puede haber dolor y pesadez.</li>
+        <li><strong>Estadio 2:</strong> la superficie de la piel se vuelve irregular, con nódulos más grandes y zonas más blandas.</li>
+        <li><strong>Estadio 3:</strong> se forman pliegues o lóbulos de tejido, sobre todo en muslos y rodillas, que pueden dificultar la movilidad.</li>
+      </ul>
+      <p>Con el tiempo, el lipedema también puede afectar el sistema linfático (lipolinfedema). Por eso es importante un diagnóstico temprano.</p>
       <h2>¿Cómo se trata?</h2>
       <p>El tratamiento no empieza ni termina en una cirugía. La base es el manejo conservador: compresión, ejercicio y movimiento, fisioterapia especializada, manejo del dolor y educación. En algunos casos, según el estadio y la valoración, puede considerarse una cirugía especializada para reducir el tejido afectado.</p>
+      <h2>¿Qué incluye tu valoración?</h2>
+      <ul>
+        <li>Historia clínica: cuándo empezaron los síntomas, antecedentes familiares y cambios hormonales.</li>
+        <li>Examen físico de piernas, brazos y distribución de la grasa.</li>
+        <li>Diferenciación con obesidad, linfedema, insuficiencia venosa y otras causas de hinchazón.</li>
+        <li>Definición del estadio y un plan de tratamiento por escrito.</li>
+      </ul>
     P
+    results: LIPE_RES,
+    res_title: %(Resultados en <em class="s">lipedema</em>),
   },
   "linfedema" => {
     title: "Linfedema: terapia descongestiva y drenaje linfático en Bogotá · Lympha",
@@ -504,7 +541,23 @@ CAT = {
     outro: <<~P,
       <h2>¿Cómo se trata?</h2>
       <p>El tratamiento conservador de referencia es la terapia descongestiva compleja: compresión terapéutica, ejercicio terapéutico, cuidado de la piel, educación y autocuidado, y drenaje linfático manual según indicación. En casos seleccionados se valora si la persona es candidata a cirugía de linfedema.</p>
+      <h2>Primario o secundario</h2>
+      <ul>
+        <li><strong>Linfedema primario:</strong> se debe a una alteración del propio sistema linfático, a veces presente desde el nacimiento. Puede aparecer en la infancia, la adolescencia o la adultez.</li>
+        <li><strong>Linfedema secundario:</strong> aparece por un daño al sistema linfático, por ejemplo después de una cirugía de cáncer con extracción de ganglios, de radioterapia, de infecciones o de traumas.</li>
+      </ul>
+      <h2>¿Por qué no esperar?</h2>
+      <p>En sus primeras fases, la hinchazón puede bajar al elevar la extremidad o al descansar. Si no se trata, el tejido se vuelve más firme y fibroso, la extremidad aumenta de volumen y crece el riesgo de infecciones de la piel. Empezar temprano facilita controlar el volumen y mantener los resultados.</p>
+      <h2>Cuidados en casa</h2>
+      <ul>
+        <li>Usar la compresión como te la indiquen.</li>
+        <li>Mantener la piel limpia e hidratada y cuidar cualquier herida o picadura.</li>
+        <li>Hacer los ejercicios que te enseñemos y mantenerte en movimiento.</li>
+        <li>Consultar pronto si la zona se pone roja, caliente o dolorosa, o si tienes fiebre.</li>
+      </ul>
     P
+    results: LINF_RES,
+    res_title: %(Resultados en <em class="s">linfedema</em>),
   },
   "rehabilitacion-oncologica" => {
     title: "Rehabilitación oncológica y fisioterapia después del cáncer · Lympha",
@@ -521,7 +574,17 @@ CAT = {
     outro: <<~P,
       <h2>Un plan que se ajusta a tu momento</h2>
       <p>Trabajamos de la mano con tu equipo tratante y adaptamos cada sesión a la etapa en que estás: durante el tratamiento, justo después o meses más tarde.</p>
+      <h2>¿Cuándo consultar?</h2>
+      <ul>
+        <li>Si tienes rigidez o dolor en el hombro o el cuello después de una cirugía.</li>
+        <li>Si sientes el brazo, la pierna o el rostro pesados o hinchados.</li>
+        <li>Si notas una sensación de "cuerdas" tirantes bajo la piel de la axila o el brazo.</li>
+        <li>Si la fatiga no te deja retomar tus actividades.</li>
+        <li>Antes de una cirugía o radioterapia, para conocer tu punto de partida y prevenir complicaciones.</li>
+      </ul>
     P
+    results: ONCO_RES,
+    res_title: %(Resultados en <em class="s">rehabilitación oncológica</em>),
   },
 }
 
@@ -543,6 +606,7 @@ TRAT.each do |t|
         </aside>
       </div>
     </section>
+    #{results_section(c, d[:results], d[:res_title], "Pacientes reales de Lympha que nos autorizaron a compartir su proceso.")}
     <section class="sec sec--dark">
       <div class="wrap">
         <div class="shead rv"><h2>Tratamientos de <em class="s">#{t[:name].downcase}</em></h2></div>
@@ -576,7 +640,29 @@ SERV = {
       <h2>¿Para quién es?</h2>
       <p>Para toda persona con diagnóstico de lipedema. También prepara el cuerpo antes de una cirugía y acompaña la recuperación después de ella, porque el tratamiento no empieza ni termina en una cirugía.</p>
     P
-    faq: [["¿El ejercicio ayuda con el lipedema?", "Sí. El ejercicio no elimina la grasa del lipedema, pero mejora la circulación, la fuerza y la movilidad y ayuda a controlar los síntomas. Lo ideal es un plan guiado por un fisioterapeuta."], ["¿Debo usar compresión todos los días?", "Depende de tu caso. El especialista te indicará el tipo de prenda y el tiempo de uso."]],
+    more: <<~P,
+      <h2>¿Qué puedes esperar?</h2>
+      <p>El tratamiento conservador no elimina la grasa del lipedema, pero sí busca que vivas mejor con él:</p>
+      <ul>
+        <li>Menos dolor y sensación de pesadez en las piernas o los brazos.</li>
+        <li>Menos inflamación y moretones.</li>
+        <li>Más movilidad, fuerza y resistencia para tus actividades diarias.</li>
+        <li>Herramientas para cuidarte en casa y frenar la progresión.</li>
+      </ul>
+      <h2>Cómo es el proceso</h2>
+      <ol>
+        <li><strong>Valoración:</strong> confirmamos el diagnóstico y el estadio.</li>
+        <li><strong>Plan personalizado:</strong> definimos la compresión, el ejercicio y la frecuencia de las sesiones de fisioterapia.</li>
+        <li><strong>Sesiones y educación:</strong> trabajas con el fisioterapeuta y aprendes qué hacer en casa.</li>
+        <li><strong>Controles:</strong> revisamos tus síntomas y ajustamos el plan.</li>
+      </ol>
+      <h2>Alimentación y lipedema</h2>
+      <p>Una alimentación saludable ayuda a controlar el peso general y la inflamación, pero la grasa del lipedema no desaparece con dietas. Por eso no se trata de "comer menos", sino de un plan integral.</p>
+    P
+    results: LIPE_RES,
+    res_title: %(Resultados en <em class="s">lipedema</em>),
+    res_sub: "El manejo conservador acompaña a nuestras pacientes antes y después de la cirugía.",
+    faq: [["¿El ejercicio ayuda con el lipedema?", "Sí. El ejercicio no elimina la grasa del lipedema, pero mejora la circulación, la fuerza y la movilidad y ayuda a controlar los síntomas. Lo ideal es un plan guiado por un fisioterapeuta."], ["¿Debo usar compresión todos los días?", "Depende de tu caso. El especialista te indicará el tipo de prenda y el tiempo de uso."], ["¿Qué ejercicios son mejores?", "En general se recomiendan actividades de bajo impacto que activan la musculatura de las piernas, como caminar, nadar, el ejercicio en agua o la bicicleta. El fisioterapeuta ajusta el plan a tu estadio y a tus síntomas."], ["¿Cuánto dura el tratamiento conservador?", "El lipedema es una condición crónica, así que el autocuidado se mantiene en el tiempo. La frecuencia de las sesiones se ajusta según tu evolución."], ["¿Puedo hacerlo si ya me operé?", "Sí. Después de la cirugía el manejo conservador ayuda a la recuperación y a mantener los resultados."]],
   },
   ["lipedema", "cirugia-de-lipedema"] => {
     title: "Cirugía de lipedema en Bogotá · Valoración y control · Lympha",
@@ -592,7 +678,27 @@ SERV = {
       <h2>Control postoperatorio</h2>
       <p>Hacemos seguimiento cercano de la recuperación, incluida la prueba de la bota como parte del control de la cirugía de lipedema, y retomamos el manejo conservador para mantener los resultados.</p>
     P
-    faq: [["¿La cirugía cura el lipedema?", "La cirugía reduce el tejido afectado y puede aliviar el dolor y mejorar la movilidad, pero el lipedema es una condición crónica. Por eso el manejo conservador continúa después del procedimiento."], ["¿Cómo sé si soy candidata?", "Solo una valoración especializada puede determinarlo. Escríbenos para agendarla."]],
+    more: <<~P,
+      <h2>¿En qué consiste?</h2>
+      <p>Es una liposucción especializada para lipedema, realizada con técnicas que buscan retirar el tejido graso enfermo cuidando los vasos linfáticos. Según la cantidad de zonas afectadas, el cirujano puede planear el tratamiento en uno o varios tiempos quirúrgicos.</p>
+      <h2>Antes, durante y después</h2>
+      <ol>
+        <li><strong>Valoración con el cirujano:</strong> estadio, zonas afectadas, exámenes y expectativas.</li>
+        <li><strong>Preparación:</strong> compresión, fisioterapia y recomendaciones previas al procedimiento.</li>
+        <li><strong>Cirugía:</strong> realizada por cirujanos plásticos especializados en lipedema.</li>
+        <li><strong>Recuperación:</strong> prenda de compresión, drenaje linfático y fisioterapia postoperatoria, con controles periódicos.</li>
+      </ol>
+      <h2>Beneficios que buscamos</h2>
+      <ul>
+        <li>Menos dolor y pesadez.</li>
+        <li>Mejor movilidad y menos roce entre las piernas.</li>
+        <li>Mejor proporción del cuerpo y calidad de vida.</li>
+      </ul>
+    P
+    results: LIPE_RES,
+    res_title: %(Resultados de <em class="s">cirugía de lipedema</em>),
+    res_sub: "Pacientes de Lympha antes y después de la cirugía.",
+    faq: [["¿La cirugía cura el lipedema?", "La cirugía reduce el tejido afectado y puede aliviar el dolor y mejorar la movilidad, pero el lipedema es una condición crónica. Por eso el manejo conservador continúa después del procedimiento."], ["¿Cómo sé si soy candidata?", "Solo una valoración especializada puede determinarlo. Escríbenos para agendarla."], ["¿Es lo mismo que una liposucción estética?", "No. La cirugía de lipedema busca tratar una enfermedad: retira tejido graso enfermo con técnicas que cuidan el sistema linfático, y forma parte de un plan con manejo antes y después."], ["¿Cuánto dura la recuperación?", "Depende de las zonas tratadas y de cada paciente. El cirujano te explica los tiempos en la valoración; la compresión y la fisioterapia son parte de la recuperación."], ["¿Puede necesitarse más de una cirugía?", "Sí, en algunos casos el tratamiento se divide en varios tiempos según las zonas afectadas."]],
   },
   ["linfedema", "terapia-descongestiva-compleja"] => {
     title: "Terapia descongestiva compleja para linfedema en Bogotá · Lympha",
@@ -612,7 +718,24 @@ SERV = {
       <h2>¿Cómo funciona?</h2>
       <p>Se trabaja en dos fases: una fase intensiva, con sesiones frecuentes para reducir la hinchazón, y una fase de mantenimiento, en la que el autocuidado y la compresión conservan los resultados. El número de sesiones depende de cada caso; en el resultado que ves en esta página, la paciente realizó una terapia descongestiva completa de seis sesiones.</p>
     P
-    faq: [["¿Cuántas sesiones necesito?", "Depende del estadio y de la extremidad afectada. Lo definimos después de la valoración."], ["¿Puedo hacer la terapia después de un tratamiento de cáncer?", "Sí, con el aval de tu equipo tratante. Es una de las indicaciones más frecuentes."]],
+    more: <<~P,
+      <h2>¿Para quién está indicada?</h2>
+      <ul>
+        <li>Personas con linfedema primario o secundario en brazos, piernas u otras zonas.</li>
+        <li>Pacientes con linfedema después de cirugía o radioterapia por cáncer.</li>
+        <li>Personas con lipedema que también tienen compromiso linfático (lipolinfedema).</li>
+      </ul>
+      <p>En la valoración también descartamos situaciones en las que no se debe iniciar, como una infección activa de la piel o una trombosis reciente.</p>
+      <h2>Las dos fases</h2>
+      <ul>
+        <li><strong>Fase intensiva:</strong> sesiones frecuentes con vendaje multicapa para reducir el volumen lo más posible.</li>
+        <li><strong>Fase de mantenimiento:</strong> prenda de compresión a la medida, ejercicios y autocuidado para conservar lo logrado, con controles periódicos.</li>
+      </ul>
+    P
+    results: LINF_RES,
+    res_title: %(Resultados en <em class="s">linfedema</em>),
+    res_sub: "Casos de pacientes de Lympha con linfedema de brazos y piernas.",
+    faq: [["¿Cuántas sesiones necesito?", "Depende del estadio y de la extremidad afectada. Lo definimos después de la valoración."], ["¿Puedo hacer la terapia después de un tratamiento de cáncer?", "Sí, con el aval de tu equipo tratante. Es una de las indicaciones más frecuentes."], ["¿El vendaje es incómodo?", "Se siente firme, pero no debe doler ni causar hormigueo. Si pasa, avisa al fisioterapeuta para ajustarlo."], ["¿Tendré que usar compresión siempre?", "En la fase de mantenimiento la compresión suele ser parte del día a día. El especialista te indica el tipo de prenda y cuándo usarla."]],
   },
   ["linfedema", "drenaje-linfatico-manual"] => {
     title: "Drenaje linfático manual en Bogotá · Lympha",
@@ -633,7 +756,20 @@ SERV = {
       <h2>Una herramienta, no el tratamiento completo</h2>
       <p>El drenaje funciona mejor combinado con compresión, ejercicio y autocuidado. Por eso lo indicamos según cada caso y dentro de un plan, no como sesiones aisladas.</p>
     P
-    faq: [["¿Duele?", "No. Es una técnica suave; no debe generar dolor."], ["¿Sirve el drenaje para la celulitis?", "La celulitis es un cambio estético de la piel. El drenaje que hacemos tiene un objetivo terapéutico y se indica tras una valoración."]],
+    more: <<~P,
+      <h2>Drenaje terapéutico, no estético</h2>
+      <p>El drenaje que hacemos en Lympha lo realizan fisioterapeutas formados en linfología, con una indicación clínica y un objetivo claro. Antes de empezar revisamos tu historia para descartar situaciones en las que no se recomienda, como infecciones activas o una trombosis reciente.</p>
+      <h2>Qué puedes esperar en una sesión</h2>
+      <ul>
+        <li>Movimientos lentos y suaves, sin presión fuerte.</li>
+        <li>Trabajo de las zonas que drenan mejor antes de la zona hinchada.</li>
+        <li>Indicaciones de compresión, ejercicio y cuidado de la piel para continuar en casa.</li>
+      </ul>
+    P
+    results: ONCO_RES,
+    res_title: %(Resultados con <em class="s">drenaje y terapia</em>),
+    res_sub: "El drenaje fue parte del plan de tratamiento en estos casos.",
+    faq: [["¿Duele?", "No. Es una técnica suave; no debe generar dolor."], ["¿Sirve el drenaje para la celulitis?", "La celulitis es un cambio estético de la piel. El drenaje que hacemos tiene un objetivo terapéutico y se indica tras una valoración."], ["¿Sirve después de una cirugía de lipedema?", "Sí, el drenaje suele formar parte de la recuperación, junto con la compresión y la fisioterapia, según indique el cirujano."], ["¿Cuántas sesiones necesito?", "Depende del motivo de consulta y de tu evolución. Lo definimos en la valoración."]],
   },
   ["rehabilitacion-oncologica", "fisioterapia-oncologica"] => {
     title: "Fisioterapia oncológica en Bogotá · Lympha",
@@ -654,7 +790,20 @@ SERV = {
       <h2>Trabajo en equipo</h2>
       <p>Coordinamos con tu oncólogo o cirujano y adaptamos cada sesión al momento de tu tratamiento, cuidando también el bienestar emocional durante la recuperación.</p>
     P
-    faq: [["¿Cuándo puedo empezar?", "Depende del tratamiento que recibiste. En muchos casos se puede iniciar pronto, con el aval de tu equipo tratante."], ["¿La fisioterapia previene el linfedema?", "Ayuda a detectarlo temprano y a reducir el riesgo con ejercicio, educación y seguimiento."]],
+    more: <<~P,
+      <h2>Qué hacemos en las sesiones</h2>
+      <ul>
+        <li>Ejercicio terapéutico para recuperar el movimiento y la fuerza.</li>
+        <li>Movilización y cuidado de las cicatrices.</li>
+        <li>Manejo de la sensación de "cuerdas" en la axila (síndrome de red axilar).</li>
+        <li>Drenaje linfático y compresión cuando hay linfedema.</li>
+        <li>Educación para prevenir el linfedema y cuidar la extremidad en tu día a día.</li>
+      </ul>
+    P
+    results: ONCO_RES,
+    res_title: %(Resultados en <em class="s">rehabilitación oncológica</em>),
+    res_sub: "Pacientes que recuperaron movilidad y redujeron la inflamación con nuestro acompañamiento.",
+    faq: [["¿Cuándo puedo empezar?", "Depende del tratamiento que recibiste. En muchos casos se puede iniciar pronto, con el aval de tu equipo tratante."], ["¿La fisioterapia previene el linfedema?", "Ayuda a detectarlo temprano y a reducir el riesgo con ejercicio, educación y seguimiento."], ["¿Puedo hacer ejercicio durante la quimioterapia o la radioterapia?", "En muchos casos sí, adaptado a cómo te sientes y con el aval de tu oncólogo. El ejercicio guiado ayuda a reducir la fatiga."], ["¿Atienden otros tipos de cáncer además del de mama?", "Sí. También acompañamos a pacientes tras cirugías de cabeza y cuello, ginecológicas y otras, especialmente cuando hay inflamación o linfedema."]],
   },
 }
 
@@ -668,6 +817,7 @@ SERV.each do |(cat, slug), d|
       <div class="wrap layout-aside">
         <article class="prose rv">
           #{d[:body]}
+          #{d[:more]}
           <h2>Preguntas frecuentes</h2>
           #{faq(d[:faq])}
         </article>
@@ -678,6 +828,7 @@ SERV.each do |(cat, slug), d|
         </aside>
       </div>
     </section>
+    #{results_section(c, d[:results], d[:res_title], d[:res_sub])}
     #{cta(c)}
   HTML
 end

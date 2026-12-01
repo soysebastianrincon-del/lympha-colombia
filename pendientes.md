@@ -33,4 +33,5 @@ Estado al 2026-11-22. Lista viva: anotar aquí cada cambio que pida el cliente (
 | 2026-11-30 | Foto linfedema de brazo: que se vea completo el brazo derecho de la paciente | Hecho 2026-12-01 (resultados se muestran sin recorte) |
 | 2026-12-01 | SEO: robots, canonical, Open Graph/Twitter, schema MedicalClinic + migas + FAQ, sitemap con fecha, alt de imágenes | Hecho |
 | 2026-12-01 | Optimización: fotos −38 % de peso, logos redimensionados | Hecho |
+| 2026-12-01 | Más información en las páginas de servicios + resultados (antes/después) en cada una | Hecho. Textos nuevos (estadios del lipedema, fases de la TDC, cirugía, drenaje, fisioterapia oncológica, nuevas FAQ) deben ser validados por el equipo médico |
 | 2026-12-01 | Conectar dominio lymphacolombia.com (comprado en mi.com.co) | Web lista con el dominio; falta DNS en mi.com.co y Custom domain en GitHub |
