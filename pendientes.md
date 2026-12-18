@@ -34,4 +34,12 @@ Estado al 2026-11-22. Lista viva: anotar aquí cada cambio que pida el cliente (
 | 2026-12-01 | SEO: robots, canonical, Open Graph/Twitter, schema MedicalClinic + migas + FAQ, sitemap con fecha, alt de imágenes | Hecho |
 | 2026-12-01 | Optimización: fotos −38 % de peso, logos redimensionados | Hecho |
 | 2026-12-01 | Más información en las páginas de servicios + resultados (antes/después) en cada una | Hecho. Textos nuevos (estadios del lipedema, fases de la TDC, cirugía, drenaje, fisioterapia oncológica, nuevas FAQ) deben ser validados por el equipo médico |
+| 2026-12-18 | SEO pensado en pacientes que agendan + optimización móvil | Hecho: botón de agendar y ubicación en cada tratamiento, barra fija "Agendar por WhatsApp / Llamar" en celular, mensaje de WhatsApp según el tratamiento, datos de Google por tratamiento (MedicalWebPage), descripciones con Bogotá y llamada a agendar, fuentes locales, fotos WebP, áreas táctiles de 44 px. Lighthouse móvil: rendimiento 84→95, accesibilidad 98→100 |
 | 2026-12-01 | Conectar dominio lymphacolombia.com (comprado en mi.com.co) | Web lista con el dominio; falta DNS en mi.com.co y Custom domain en GitHub |
+
+## Google y legal (pendiente con el cliente)
+- [ ] Gmail del negocio para crear Search Console y Google Analytics a nombre de Lympha (Sergio como administrador). El código ya está listo: pegar el ID G-XXXXXXX en `GA_ID` de build.rb y se activan Analytics y el aviso de cookies.
+- [ ] Search Console: verificar el dominio con un registro TXT en mi.com.co, enviar el sitemap y pedir indexación.
+- [ ] Datos legales para la Política de tratamiento de datos (Ley 1581): razón social, NIT, correo para datos personales. Necesarios cuando se active Analytics o se agregue un formulario.
+- [ ] Ficha de Google Maps: poner https://lymphacolombia.com como sitio web de la ficha.
+- [ ] Opcional: perfil en Doctoralia (Google muestra Doctoralia en los primeros resultados de "drenaje linfático Bogotá" y "cirugía de lipedema Bogotá").

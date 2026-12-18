@@ -14,6 +14,11 @@ ADDRESS = "Av. Calle 127 # 20-16, Consultorio 210"
 CITY = "Bogotá, Colombia"
 IG = "https://www.instagram.com/lympha.colombia/"
 HORARIO = "Lunes a viernes, 8:00 a. m. a 5:00 p. m."
+HORARIO_CORTO = "Lunes a viernes, 8 a. m. a 5 p. m."
+ZONA = "Norte de Bogotá · Av. Calle 127"
+# Google Analytics: pegar aquí el ID de medición (G-XXXXXXX) cuando exista la propiedad del cliente.
+# Mientras esté vacío, la web no carga Analytics ni muestra el aviso de cookies.
+GA_ID = ""
 MAPS = "https://www.google.com/maps/search/?api=1&query=" + "Av. Calle 127 # 20-16 Consultorio 210 Bogotá".gsub(" ", "+").gsub("#", "%23")
 
 def wa(msg = "Hola Lympha, quiero agendar una valoración.")
@@ -59,8 +64,8 @@ TRAT = [
 ]
 
 $pages = []
-def page(path, title:, desc:, body:, img: "assets/img/especialista-lympha.jpg", schema: nil, faq: nil)
-  $pages << { path: path, title: title, desc: desc, body: body, img: img, schema: schema, faq: faq }
+def page(path, title:, desc:, body:, img: "assets/img/especialista-lympha.jpg", schema: nil, faq: nil, wa: nil, topic: nil)
+  $pages << { path: path, title: title, desc: desc, body: body, img: img, schema: schema, faq: faq, wa: wa, topic: topic }
 end
 
 # ---------- SEO: datos estructurados ----------
@@ -82,6 +87,14 @@ def faq_schema(items)
   { "@context" => "https://schema.org", "@type" => "FAQPage",
     "mainEntity" => items.map { |q, a| { "@type" => "Question", "name" => q, "acceptedAnswer" => { "@type" => "Answer", "text" => strip_tags(a) } } } }
 end
+def medical_page_schema(p, canon)
+  type, name = p[:topic]
+  { "@context" => "https://schema.org", "@type" => "MedicalWebPage", "name" => p[:title], "description" => p[:desc], "url" => canon,
+    "inLanguage" => "es-CO", "audience" => { "@type" => "MedicalAudience", "audienceType" => "Patient" },
+    "about" => { "@type" => type, "name" => name },
+    "publisher" => { "@id" => "#{BASE}/#clinica" },
+    "potentialAction" => { "@type" => "ReserveAction", "name" => "Agendar valoración por WhatsApp", "target" => wa("Hola Lympha, quiero agendar una valoración para #{name.downcase}.") } }
+end
 def ld(obj) = %(<script type="application/ld+json">#{JSON.generate(obj).gsub("</", "<\\/")}</script>)
 
 # prefijo relativo según profundidad
@@ -92,6 +105,17 @@ def u(cur, target) # enlace relativo de la página cur a target ("" = inicio, "t
   r = rel(cur)
   target == "" ? (r.empty? ? "./" : r) : r + target
 end
+
+# ---------- Fuentes locales y CSS en línea (carga más rápida en celular) ----------
+UR = "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+def font_faces(r)
+  "@font-face{font-family:'Figtree';font-style:normal;font-weight:400 600;font-display:swap;src:url(#{r}assets/fonts/figtree-latin.woff2) format('woff2');unicode-range:#{UR}}" \
+  "@font-face{font-family:'Newsreader';font-style:italic;font-weight:400;font-display:swap;src:url(#{r}assets/fonts/newsreader-italic-latin.woff2) format('woff2');unicode-range:#{UR}}"
+end
+def min_css(c)
+  c.gsub(%r{/\*.*?\*/}m, "").gsub(/\s*\n\s*/, "").gsub(/\s*([{};,>])\s*/, '\1').gsub(/;}/, "}")
+end
+CSS_MIN = min_css(File.read(File.join(ROOT, "src/styles.css"), encoding: "UTF-8"))
 
 # ---------- Plantilla ----------
 def nav(cur)
@@ -131,7 +155,7 @@ def nav(cur)
   HTML
 end
 
-def footer(cur)
+def footer(cur, msg = nil)
   <<~HTML
   <footer class="foot">
     <div class="wrap">
@@ -140,17 +164,17 @@ def footer(cur)
           <img src="#{rel(cur)}assets/brand/logo.png" alt="Lympha" width="300" height="286" loading="lazy">
           <p>Centro especializado en lipedema y linfedema. Tratamiento integral de enfermedades linfáticas y rehabilitación oncológica en Bogotá.</p>
         </div>
-        <div><h4>Tratamientos</h4><ul>
+        <div><h2 class="foot__h">Tratamientos</h2><ul>
           #{TRAT.map { |t| %(<li><a href="#{u(cur, "tratamientos/#{t[:slug]}/")}">#{t[:name]}</a></li>) }.join}
           <li><a href="#{u(cur, "tratamientos/linfedema/drenaje-linfatico-manual/")}">Drenaje linfático manual</a></li>
         </ul></div>
-        <div><h4>Lympha</h4><ul>
+        <div><h2 class="foot__h">Lympha</h2><ul>
           <li><a href="#{u(cur, "nosotros/")}">Nosotros</a></li>
           <li><a href="#{u(cur, "resultados/")}">Resultados</a></li>
           <li><a href="#{u(cur, "contacto/")}">Contacto</a></li>
           <li><a href="#{IG}" target="_blank" rel="noopener">Instagram</a></li>
         </ul></div>
-        <div><h4>Visítanos</h4><ul>
+        <div><h2 class="foot__h">Visítanos</h2><ul>
           <li><a href="#{MAPS}" target="_blank" rel="noopener">#{ADDRESS}<br>#{CITY}</a></li>
           <li><a href="tel:#{TEL}">#{TEL_DISPLAY}</a></li>
           <li>#{HORARIO}</li>
@@ -160,10 +184,26 @@ def footer(cur)
       <div class="foot__legal">
         <span>© #{Time.now.year} Lympha. Todos los derechos reservados.</span>
         <span>La información de este sitio es educativa y no reemplaza una valoración médica.</span>
+        #{GA_ID.empty? ? "" : %(<button type="button" class="linkish" data-cookies>Configurar cookies</button>)}
       </div>
     </div>
   </footer>
-  <a class="wa-float" href="#{wa}" target="_blank" rel="noopener" aria-label="Escribir a Lympha por WhatsApp">#{WA_SVG}</a>
+  <a class="wa-float" href="#{msg ? wa(msg) : wa}" target="_blank" rel="noopener" aria-label="Escribir a Lympha por WhatsApp">#{WA_SVG}</a>
+  <div class="mbar" role="region" aria-label="Agendar cita">
+    <a class="mbar__wa" href="#{msg ? wa(msg) : wa}" target="_blank" rel="noopener">#{WA_SVG}<span>Agendar por WhatsApp</span></a>
+    <a class="mbar__tel" href="tel:#{TEL}" aria-label="Llamar a Lympha al #{TEL_DISPLAY}">#{icon(:phone)}<span>Llamar</span></a>
+  </div>
+  #{GA_ID.empty? ? "" : cookie_banner(cur)}
+  HTML
+end
+
+def cookie_banner(cur)
+  <<~HTML
+  <div class="ck" id="ck" hidden role="dialog" aria-live="polite" aria-label="Aviso de cookies">
+    <p>Usamos cookies para que el sitio funcione y, si aceptas, para medir las visitas con Google Analytics.</p>
+    <div class="ck__b"><button type="button" class="btn btn--sm" data-ck="si">Aceptar</button><button type="button" class="btn btn--sm" data-ck="no">Rechazar</button></div>
+  </div>
+  <script>window.LYMPHA_GA="#{GA_ID}"</script>
   HTML
 end
 
@@ -182,9 +222,10 @@ def cta(cur, title = %(No tienes que <em class="s">vivirlo sola.</em>), text = "
   HTML
 end
 
-def phead(cur, crumbs:, h1:, lead:, img: nil)
+def phead(cur, crumbs:, h1:, lead:, img: nil, book: nil)
   cr = crumbs.map { |(l, t)| t ? %(<li><a href="#{u(cur, t)}">#{l}</a></li>) : %(<li aria-current="page">#{l}</li>) }.join
   bg = img ? %(<img class="bg" src="#{rel(cur)}#{img}" alt="" fetchpriority="high">) : ""
+  bk = book ? %(<div class="phead__book">#{btn_wa("Agenda tu valoración", book, "btn--light")}<p class="phead__meta">#{icon(:pin)}<span>#{ZONA}<br>#{HORARIO_CORTO}</span></p></div>) : ""
   <<~HTML
   <section class="phead">
     <div class="phead__frame">#{bg}
@@ -192,6 +233,7 @@ def phead(cur, crumbs:, h1:, lead:, img: nil)
         <ol class="crumbs">#{cr}</ol>
         <h1>#{h1}</h1>
         <p class="lead">#{lead}</p>
+        #{bk}
       </div>
     </div>
   </section>
@@ -265,12 +307,15 @@ def layout(p)
   schemas << p[:schema] if p[:schema]
   schemas << breadcrumb_schema(cur) unless cur == "" || noindex
   schemas << faq_schema(faq_items) if faq_items
+  schemas << medical_page_schema(p, canon) if p[:topic]
   <<~HTML
   <!doctype html>
   <html lang="es-CO" class="no-js">
   <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1B3349">
+  <meta name="format-detection" content="telephone=no">
   <title>#{p[:title]}</title>
   <meta name="description" content="#{p[:desc]}">
   <meta name="robots" content="#{noindex ? "noindex, follow" : "index, follow, max-image-preview:large"}">
@@ -294,10 +339,8 @@ def layout(p)
   <meta name="twitter:image" content="#{BASE}/assets/img/og-lympha.jpg">
   <link rel="icon" type="image/png" sizes="192x173" href="#{rel(cur)}assets/brand/favicon.png">
   <link rel="apple-touch-icon" href="#{rel(cur)}assets/brand/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="#{rel(cur)}assets/css/styles.css">
+  <link rel="preload" href="#{rel(cur)}assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <style>#{font_faces(rel(cur))}#{CSS_MIN}</style>
   <script>document.documentElement.classList.replace('no-js','js')</script>
   #{schemas.map { |o| ld(o) }.join("\n")}
   </head>
@@ -307,7 +350,7 @@ def layout(p)
   <main id="contenido">
   #{p[:body].call(cur)}
   </main>
-  #{footer(cur)}
+  #{footer(cur, p[:wa])}
   <script src="#{rel(cur)}assets/js/main.js" defer></script>
   </body>
   </html>
@@ -594,8 +637,9 @@ CAT = {
 TRAT.each do |t|
   d = CAT[t[:slug]]
   path = "tratamientos/#{t[:slug]}/"
-  page path, title: d[:title], desc: d[:desc], img: d[:img], body: ->(c) { <<~HTML }
-    #{phead(c, crumbs: [["Inicio", ""], ["Tratamientos", "tratamientos/"], [t[:name], nil]], h1: d[:h1], lead: d[:lead], img: (d[:img] =~ /resultado/ ? nil : d[:img]))}
+  msg = "Hola Lympha, quiero agendar una valoración por #{t[:name].downcase}."
+  page path, title: d[:title], desc: d[:desc], img: d[:img], wa: msg, topic: ["MedicalCondition", t[:name]], body: ->(c) { <<~HTML }
+    #{phead(c, crumbs: [["Inicio", ""], ["Tratamientos", "tratamientos/"], [t[:name], nil]], h1: d[:h1], lead: d[:lead], img: (d[:img] =~ /resultado/ ? nil : d[:img]), book: msg)}
     <section class="sec">
       <div class="wrap layout-aside">
         <article class="prose rv">
@@ -604,7 +648,7 @@ TRAT.each do |t|
           #{d[:outro]}
         </article>
         <aside class="aside">
-          <div class="aside__box"><h3>¿Te identificas con estas señales?</h3><p>Una valoración especializada aclara qué tienes y qué necesitas.</p>#{btn_wa("Agenda tu valoración", "Hola Lympha, quiero una valoración por #{t[:name].downcase}.")}</div>
+          <div class="aside__box"><h3>¿Te identificas con estas señales?</h3><p>Una valoración especializada aclara qué tienes y qué necesitas.</p>#{btn_wa("Agenda tu valoración", msg)}<ul class="aside__info"><li>#{icon(:pin)}<a href="#{MAPS}" target="_blank" rel="noopener">#{ADDRESS}, Bogotá</a></li><li>#{icon(:clock)}<span>#{HORARIO}</span></li><li>#{icon(:phone)}<a href="tel:#{TEL}">#{TEL_DISPLAY}</a></li></ul></div>
           <div class="aside__box"><h3>Tratamientos</h3><ul class="aside__list">#{t[:subs].map { |s, n| %(<li><a href="#{s}/">#{n} #{icon(:arrow)}</a></li>) }.join}</ul></div>
         </aside>
       </div>
@@ -626,7 +670,7 @@ end
 SERV = {
   ["lipedema", "tratamiento-conservador"] => {
     title: "Tratamiento conservador del lipedema en Bogotá · Lympha",
-    desc: "Compresión, ejercicio, fisioterapia especializada y manejo del dolor para el lipedema. Plan personalizado tras valoración en Lympha, Bogotá.",
+    desc: "Tratamiento conservador del lipedema en Bogotá: compresión, ejercicio, fisioterapia y manejo del dolor con un plan personalizado. Agenda tu valoración en Lympha.",
     h1: %(Tratamiento conservador <em class="s">del lipedema</em>),
     lead: "La base de todo tratamiento del lipedema, con o sin cirugía.",
     img: "assets/img/fisioterapeuta-consultorio.jpg",
@@ -669,7 +713,7 @@ SERV = {
   },
   ["lipedema", "cirugia-de-lipedema"] => {
     title: "Cirugía de lipedema en Bogotá · Valoración y control · Lympha",
-    desc: "Cuando está indicada, la cirugía especializada reduce el tejido adiposo afectado por el lipedema. Valoración, preparación y control postoperatorio en Lympha.",
+    desc: "Cirugía de lipedema en Bogotá con cirujanos plásticos especializados: valoración, preparación, control postoperatorio y resultados reales. Agenda tu valoración en Lympha.",
     h1: %(Cirugía de <em class="s">lipedema</em>),
     lead: "En algunos casos, puede considerarse una cirugía especializada para reducir el tejido adiposo afectado por el lipedema.",
     img: "assets/img/resultado-lipedema-lateral.jpg",
@@ -705,7 +749,7 @@ SERV = {
   },
   ["linfedema", "terapia-descongestiva-compleja"] => {
     title: "Terapia descongestiva compleja para linfedema en Bogotá · Lympha",
-    desc: "Compresión terapéutica, ejercicio, cuidado de la piel, educación y drenaje linfático según indicación. Tratamiento conservador del linfedema en Lympha.",
+    desc: "Terapia descongestiva compleja para linfedema de brazos y piernas en Bogotá: vendaje, compresión, ejercicio y drenaje linfático. Mira resultados y agenda tu valoración.",
     h1: %(Terapia descongestiva <em class="s">compleja</em>),
     lead: "El tratamiento conservador de referencia para el linfedema.",
     img: "assets/img/resultado-linfedema-brazo.jpg",
@@ -741,8 +785,8 @@ SERV = {
     faq: [["¿Cuántas sesiones necesito?", "Depende del estadio y de la extremidad afectada. Lo definimos después de la valoración."], ["¿Puedo hacer la terapia después de un tratamiento de cáncer?", "Sí, con el aval de tu equipo tratante. Es una de las indicaciones más frecuentes."], ["¿El vendaje es incómodo?", "Se siente firme, pero no debe doler ni causar hormigueo. Si pasa, avisa al fisioterapeuta para ajustarlo."], ["¿Tendré que usar compresión siempre?", "En la fase de mantenimiento la compresión suele ser parte del día a día. El especialista te indica el tipo de prenda y cuándo usarla."]],
   },
   ["linfedema", "drenaje-linfatico-manual"] => {
-    title: "Drenaje linfático manual en Bogotá · Lympha",
-    desc: "Drenaje linfático manual realizado por fisioterapeutas especializados en linfología, como parte de un plan para linfedema, lipedema y postoperatorio.",
+    title: "Drenaje linfático manual terapéutico en Bogotá · Lympha",
+    desc: "Drenaje linfático manual terapéutico en Bogotá, por fisioterapeutas especializados en linfología: linfedema, lipedema y postoperatorio. Agenda tu cita por WhatsApp.",
     h1: %(Drenaje linfático <em class="s">manual</em>),
     lead: "Una técnica suave que estimula la circulación linfática. No reemplaza la compresión ni el ejercicio.",
     img: "assets/img/resultado-drenaje-oncologico-cuello.jpg",
@@ -776,7 +820,7 @@ SERV = {
   },
   ["rehabilitacion-oncologica", "fisioterapia-oncologica"] => {
     title: "Fisioterapia oncológica en Bogotá · Lympha",
-    desc: "Fisioterapia después del cáncer: mejora la movilidad del hombro, recupera la fuerza del brazo y reduce el dolor y la fatiga. Lympha, Bogotá.",
+    desc: "Fisioterapia oncológica en Bogotá después del cáncer de mama y otros tumores: movilidad del hombro, fuerza, dolor, fatiga y prevención del linfedema. Agenda tu cita.",
     h1: %(Fisioterapia <em class="s">oncológica</em>),
     lead: "Mejora la movilidad del hombro, recupera la fuerza y función del brazo, reduce el dolor y la fatiga.",
     img: "assets/img/rehabilitacion-oncologica-fisioterapeuta.jpg",
@@ -814,8 +858,10 @@ SERV.each do |(cat, slug), d|
   t = TRAT.find { |x| x[:slug] == cat }
   name = t[:subs].find { |s, _| s == slug }[1]
   path = "tratamientos/#{cat}/#{slug}/"
-  page path, title: d[:title], desc: d[:desc], img: d[:img], faq: d[:faq], body: ->(c) { <<~HTML }
-    #{phead(c, crumbs: [["Inicio", ""], ["Tratamientos", "tratamientos/"], [t[:name], "tratamientos/#{cat}/"], [name, nil]], h1: d[:h1], lead: d[:lead], img: (d[:img] =~ /resultado/ ? nil : d[:img]))}
+  msg = "Hola Lympha, quiero agendar una valoración para #{name.downcase}."
+  ttype = slug.start_with?("cirugia") ? "MedicalProcedure" : "MedicalTherapy"
+  page path, title: d[:title], desc: d[:desc], img: d[:img], faq: d[:faq], wa: msg, topic: [ttype, name], body: ->(c) { <<~HTML }
+    #{phead(c, crumbs: [["Inicio", ""], ["Tratamientos", "tratamientos/"], [t[:name], "tratamientos/#{cat}/"], [name, nil]], h1: d[:h1], lead: d[:lead], img: (d[:img] =~ /resultado/ ? nil : d[:img]), book: msg)}
     <section class="sec">
       <div class="wrap layout-aside">
         <article class="prose rv">
@@ -826,7 +872,7 @@ SERV.each do |(cat, slug), d|
         </article>
         <aside class="aside">
           <div class="aside__img"><img src="#{rel(c)}#{d[:img]}" alt="#{name} en Lympha, Bogotá" loading="lazy" decoding="async"></div>
-          <div class="aside__box"><h3>Agenda tu valoración</h3><p>Escríbenos por WhatsApp y te contamos disponibilidad.</p>#{btn_wa("Escribir por WhatsApp", "Hola Lympha, quiero información sobre #{name.downcase}.")}</div>
+          <div class="aside__box"><h3>Agenda tu valoración</h3><p>Escríbenos por WhatsApp y te contamos disponibilidad.</p>#{btn_wa("Escribir por WhatsApp", msg)}<ul class="aside__info"><li>#{icon(:pin)}<a href="#{MAPS}" target="_blank" rel="noopener">#{ADDRESS}, Bogotá</a></li><li>#{icon(:clock)}<span>#{HORARIO}</span></li><li>#{icon(:phone)}<a href="tel:#{TEL}">#{TEL_DISPLAY}</a></li></ul></div>
           <div class="aside__box"><h3>#{t[:name]}</h3><ul class="aside__list">#{t[:subs].map { |s, n| s == slug ? %(<li><a href="./" aria-current="page">#{n}</a></li>) : %(<li><a href="../#{s}/">#{n} #{icon(:arrow)}</a></li>) }.join}<li><a href="../">Sobre el #{t[:name].downcase} #{icon(:arrow)}</a></li></ul></div>
         </aside>
       </div>
@@ -948,11 +994,29 @@ FileUtils.cp(File.join(ROOT, "src/styles.css"), File.join(OUT, "assets/css/style
 FileUtils.cp(File.join(ROOT, "src/main.js"), File.join(OUT, "assets/js/main.js"))
 FileUtils.cp_r(File.join(ROOT, "assets/brand"), File.join(OUT, "assets/brand"))
 FileUtils.cp_r(File.join(ROOT, "assets/img"), File.join(OUT, "assets/img"))
+FileUtils.cp_r(File.join(ROOT, "assets/fonts"), File.join(OUT, "assets/fonts"))
+
+# Fotos livianas: versión WebP (y una de 640 px para celular) cuando existe junto a la JPG
+def responsive_imgs(html)
+  html.gsub(/<img\b[^>]*>/) do |tag|
+    m = tag.match(/src="([^"]*assets\/img\/([^"\/]+))\.jpg"/)
+    next tag unless m && !tag.include?("srcset")
+    pre, name = m[1], m[2]
+    full = File.join(ROOT, "assets/img/#{name}.webp")
+    next tag unless File.exist?(full)
+    w, = img_size("assets/img/#{name}.jpg")
+    set = []
+    set << "#{pre}-640.webp 640w" if File.exist?(File.join(ROOT, "assets/img/#{name}-640.webp"))
+    set << "#{pre}.webp #{w}w"
+    sizes = tag.include?('class="bg"') ? "100vw" : "(max-width: 760px) 100vw, 640px"
+    tag.sub("<img ", %(<img srcset="#{set.join(", ")}" sizes="#{sizes}" ))
+  end
+end
 
 $pages.each do |p|
   file = p[:path].end_with?(".html") ? File.join(OUT, p[:path]) : File.join(OUT, p[:path], "index.html")
   FileUtils.mkdir_p(File.dirname(file))
-  html = layout(p).gsub(/^\s+$\n/, "")
+  html = responsive_imgs(layout(p).gsub(/^\s+$\n/, ""))
   File.write(file, html)
 end
 

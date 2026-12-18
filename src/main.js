@@ -40,3 +40,31 @@
   window.addEventListener('scroll', check, { passive: true });
   check();
 })();
+
+// Aviso de cookies + Google Analytics (solo si la web tiene un ID de medición configurado)
+(function () {
+  var id = window.LYMPHA_GA, box = document.getElementById('ck');
+  if (!id || !box) return;
+  var KEY = 'lympha_cookies';
+  function get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function set(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+  function loadGA() {
+    if (window.gtag) return;
+    var s = document.createElement('script');
+    s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+    document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag('js', new Date()); gtag('config', id);
+  }
+  var v = get();
+  if (v === 'si') loadGA(); else if (!v) box.hidden = false;
+  box.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-ck]'); if (!b) return;
+    set(b.getAttribute('data-ck')); box.hidden = true;
+    if (b.getAttribute('data-ck') === 'si') loadGA();
+  });
+  document.querySelectorAll('[data-cookies]').forEach(function (b) {
+    b.addEventListener('click', function () { box.hidden = false; });
+  });
+})();
