@@ -183,6 +183,7 @@ def footer(cur, msg = nil)
       </div>
       <div class="foot__legal">
         <span>© #{Time.now.year} Lympha. Todos los derechos reservados.</span>
+        <span>Diseño web: <a href="https://agenciasincemarketing.com/" target="_blank" rel="noopener" title="Since, agencia de marketing digital en Colombia">Since</a></span>
         <span>La información de este sitio es educativa y no reemplaza una valoración médica.</span>
         #{GA_ID.empty? ? "" : %(<button type="button" class="linkish" data-cookies>Configurar cookies</button>)}
       </div>
